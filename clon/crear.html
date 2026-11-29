@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Crear campaña — Latido Social</title>
+    <meta name="description" content="Crea tu campaña solidaria en un solo formulario con vista previa en vivo.">
+    <meta name="theme-color" content="#c81e5a">
+    <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body data-pagina="crear">
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="index.html" aria-label="Latido Social, inicio">
+                <img src="img/logo.svg" alt="" width="32" height="32">
+                <span>Latido <b>Social</b></span>
+            </a>
+            <nav id="nav" class="nav" aria-label="Principal">
+                <a href="index.html">Campañas</a>
+                <a href="index.html#como-funciona">Cómo funciona</a>
+                <a href="crear.html" aria-current="page">Crear campaña</a>
+            </nav>
+            <a class="btn header-cta" href="index.html#campanas">Ver campañas</a>
+            <button id="menu-btn" class="menu-btn" aria-expanded="false" aria-controls="nav"
+                aria-label="Abrir menú">&#9776;</button>
+        </div>
+    </header>
+
+    <main id="contenido" class="container">
+        <div class="create-layout">
+            <form id="form" novalidate aria-labelledby="t-crear" style="padding-top:16px">
+                <h1 id="t-crear">Crea tu campaña</h1>
+                <p class="hint">Cuéntanos tu historia. Guardamos un borrador en este navegador mientras escribes.</p>
+
+                <div class="row">
+                    <div class="field">
+                        <label for="titulo">Título de la campaña</label>
+                        <input class="input" id="titulo" maxlength="80" required
+                            aria-describedby="err-titulo cnt-titulo">
+                        <div class="counter" id="cnt-titulo">0 / 80</div>
+                        <div class="error-msg" id="err-titulo" role="alert"></div>
+                    </div>
+                    <div class="row two">
+                        <div class="field">
+                            <label for="categoria">Categoría</label>
+                            <select class="input" id="categoria" aria-describedby="err-categoria"></select>
+                            <div class="error-msg" id="err-categoria" role="alert"></div>
+                        </div>
+                        <div class="field">
+                            <label for="ciudad">Ciudad</label>
+                            <input class="input" id="ciudad" autocomplete="address-level2" required
+                                aria-describedby="err-ciudad">
+                            <div class="error-msg" id="err-ciudad" role="alert"></div>
+                        </div>
+                    </div>
+                    <div class="row two">
+                        <div class="field">
+                            <label for="meta">Meta de recaudación (USD)</label>
+                            <input class="input" id="meta" type="number" inputmode="numeric" min="100" max="1000000"
+                                step="1" required aria-describedby="err-meta">
+                            <div class="error-msg" id="err-meta" role="alert"></div>
+                        </div>
+                        <div class="field">
+                            <label for="organizador">Tu nombre u organización</label>
+                            <input class="input" id="organizador" autocomplete="name" required
+                                aria-describedby="err-organizador">
+                            <div class="error-msg" id="err-organizador" role="alert"></div>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="resumen">Resumen corto</label>
+                        <input class="input" id="resumen" maxlength="120" required
+                            aria-describedby="err-resumen cnt-resumen">
+                        <div class="counter" id="cnt-resumen">0 / 120</div>
+                        <div class="error-msg" id="err-resumen" role="alert"></div>
+                    </div>
+                    <div class="field">
+                        <label for="historia">Tu historia</label>
+                        <textarea class="input" id="historia" rows="6" maxlength="2000" required
+                            aria-describedby="err-historia cnt-historia"></textarea>
+                        <div class="counter" id="cnt-historia">0 / 2000</div>
+                        <div class="error-msg" id="err-historia" role="alert"></div>
+                    </div>
+                </div>
+                <button class="btn btn-lg btn-block" type="submit">Publicar campaña</button>
+                <p id="estado" class="hint" role="status" aria-live="polite"></p>
+            </form>
+
+            <aside aria-label="Vista previa" style="padding-top:16px">
+                <p class="preview-label">Así se verá en el inicio</p>
+                <div id="preview"></div>
+            </aside>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p><strong>Latido Social</strong> — Proyecto académico. Los datos se guardan solo en tu navegador.</p>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+</body>
+
+</html>

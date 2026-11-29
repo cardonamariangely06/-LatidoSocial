@@ -74,7 +74,7 @@ Un donante encuentra una campaña activa, visualiza su progreso financiero y reg
 ## 8. Modelo de datos
  ![
  ](<Diagrama Base de Datos (Recaudacion de Fondos).png>)
- 
+
   USUARIO ||--o{ CAMPANA : crea
   USUARIO ||--o{ DONACION : realiza
   CATEGORIA ||--o{ CAMPANA : clasifica
