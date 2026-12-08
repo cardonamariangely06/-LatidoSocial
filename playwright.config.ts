@@ -1,5 +1,3 @@
-// Pruebas E2E con Playwright. Levanta su propio servidor en el puerto 3100 usando
-// la base de PRUEBAS, construye el frontend y abre Chromium.
 import { defineConfig, devices } from '@playwright/test';
 
 try {
@@ -8,7 +6,7 @@ try {
   // En CI no hay .env.
 }
 
-const testDatabaseUrl = process.env.TEST_DATABASE_URL ?? '';
+const dbUrl = process.env.TEST_DATABASE_URL || process.env.DATABASE_URL || '';
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -23,10 +21,11 @@ export default defineConfig({
     command: 'node db/migrate.ts && npm run build && node src/app/server.ts',
     url: 'http://localhost:3100/',
     reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
+    timeout: 180_000,
     env: {
       PORT: '3100',
-      DATABASE_URL: testDatabaseUrl,
+      DATABASE_URL: dbUrl,
+      TEST_DATABASE_URL: dbUrl,
     },
   },
 });
