@@ -13,15 +13,15 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: {
-    baseURL: 'http://localhost:3100',
+    baseURL: 'http://127.0.0.1:3100',
     trace: 'on-first-retry',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: 'node db/migrate.ts && npm run build && node src/app/server.ts',
-    url: 'http://localhost:3100/',
+    command: 'node src/app/server.ts',
+    url: 'http://127.0.0.1:3100/',
     reuseExistingServer: !process.env.CI,
-    timeout: 180_000,
+    timeout: 120_000,
     env: {
       PORT: '3100',
       DATABASE_URL: dbUrl,
