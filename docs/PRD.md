@@ -72,9 +72,8 @@ Un donante encuentra una campaña activa, visualiza su progreso financiero y reg
 - Funciona con 10.000 registros sin congelarse.
 
 ## 8. Modelo de datos
- ![
- ](<Diagrama Base de Datos (Recaudacion de Fondos).png>)
-
+ 
+![Base de Datos](img/Diagrama%20Base%20de%20Datos%20(Recaudacion%20de%20Fondos).png)
   USUARIO ||--o{ CAMPANA : crea
   USUARIO ||--o{ DONACION : realiza
   CATEGORIA ||--o{ CAMPANA : clasifica
@@ -126,3 +125,6 @@ Un donante encuentra una campaña activa, visualiza su progreso financiero y reg
     text contenido
     timestamptz creado_en
   }
+  
+Modelo Relacional Extendido (N:M): Como complemento al esquema base, se incorpora este diagrama relacional optimizado para ilustrar la relación de muchos a muchos (N:M) mediante la tabla intermedia campana_categorias, cumpliendo con los estándares de normalización requeridos.
+![Diagrama de Entidad-Relacion](img/diagram-RI.png)

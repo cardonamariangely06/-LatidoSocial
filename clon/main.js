@@ -5,12 +5,46 @@
 
 const STORAGE_KEY = "latido_donaciones";
 
+/* Ilustraciones vectoriales por categoría (estilo editorial Propuesta 2, SVG puro sin archivos externos) */
 const ICONOS = {
-    salud: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21C5 15.500 3 12 3 8.800 3 6.200 5 4.500 7.300 4.500c1.800 0 3.600 1 4.700 2.800 1.100-1.800 2.900-2.800 4.700-2.800C19 4.500 21 6.200 21 8.800 21 12 19 15.500 12 21Z"/></svg>',
-    educacion: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.500C4 5 4.500 4.500 5 4.500H11V19.500H5C4.500 19.500 4 19 4 18.500Z"/><path d="M20 5.500C20 5 19.500 4.500 19 4.500H13V19.500H19C19.500 19.500 20 19 20 18.500Z"/></svg>',
-    animales: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6.500" cy="10" r="2.200"/><circle cx="17.500" cy="10" r="2.200"/><circle cx="10" cy="5.800" r="2.200"/><circle cx="14" cy="5.800" r="2.200"/><path d="M12 11c-3 0-5.500 3-5.500 5.500 0 1.700 1.300 2.700 2.800 2.700 1 0 1.700-.5 2.700-.5s1.700.5 2.700.5c1.500 0 2.800-1 2.800-2.700C17.500 14 15 11 12 11Z"/></svg>',
-    comunidad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.200"/><path d="M3 19c0-3.300 2.700-5.500 6-5.500s6 2.200 6 5.500"/><path d="M16 14c2.800 0 5 1.700 5 4.500"/></svg>',
-    emergencia: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 4 5 5.500 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .2 1.500 1 2.200 2 2.500C11 9 11 6 12 3Z"/></svg>'
+    salud: `<svg viewBox="0 0 320 180" fill="none" aria-hidden="true">
+    <path d="M0 130 C70 95 140 165 220 115 C265 88 295 105 320 92 L320 180 L0 180 Z" fill="#FFFFFF" fill-opacity="0.11"/>
+    <circle cx="160" cy="88" r="56" fill="#FFFFFF" fill-opacity="0.10"/>
+    <path d="M160 136 C118 103 105 84 105 68 C105 53 117 42 132 42 C144 42 153 49 160 60 C167 49 176 42 188 42 C203 42 215 53 215 68 C215 84 202 103 160 136 Z" fill="#FFFFFF" fill-opacity="0.26"/>
+    <polyline points="54,88 122,88 138,88 148,62 162,114 176,56 188,96 198,88 266,88" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`,
+    educacion: `<svg viewBox="0 0 320 180" fill="none" aria-hidden="true">
+    <path d="M0 118 C85 78 165 150 245 104 C282 83 304 94 320 86 L320 180 L0 180 Z" fill="#000000" fill-opacity="0.16"/>
+    <circle cx="160" cy="88" r="58" fill="#FFFFFF" fill-opacity="0.09"/>
+    <polygon points="160,46 226,76 160,106 94,76" fill="#FFFFFF" fill-opacity="0.28" stroke="#FFFFFF" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M118 88 V116 C118 126 137 134 160 134 C183 134 202 126 202 116 V88" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
+    <line x1="226" y1="76" x2="226" y2="112" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="226" cy="116" r="4.5" fill="#FFFFFF"/>
+  </svg>`,
+    animales: `<svg viewBox="0 0 320 180" fill="none" aria-hidden="true">
+    <path d="M0 128 C78 96 156 158 242 110 C276 92 300 98 320 90 L320 180 L0 180 Z" fill="#FFFFFF" fill-opacity="0.12"/>
+    <circle cx="160" cy="90" r="56" fill="#FFFFFF" fill-opacity="0.10"/>
+    <circle cx="122" cy="80" r="13" fill="#FFFFFF" fill-opacity="0.9"/>
+    <circle cx="198" cy="80" r="13" fill="#FFFFFF" fill-opacity="0.9"/>
+    <circle cx="145" cy="54" r="13" fill="#FFFFFF" fill-opacity="0.9"/>
+    <circle cx="175" cy="54" r="13" fill="#FFFFFF" fill-opacity="0.9"/>
+    <path d="M160 84 C140 84 124 103 124 119 C124 130 133 137 144 137 C151 137 155 134 160 134 C165 134 169 137 176 137 C187 137 196 130 196 119 C196 103 180 84 160 84 Z" fill="#FFFFFF" fill-opacity="0.92"/>
+  </svg>`,
+    comunidad: `<svg viewBox="0 0 320 180" fill="none" aria-hidden="true">
+    <path d="M0 132 C92 88 175 160 258 108 C288 90 306 96 320 88 L320 180 L0 180 Z" fill="#FFFFFF" fill-opacity="0.11"/>
+    <circle cx="160" cy="88" r="56" fill="#FFFFFF" fill-opacity="0.09"/>
+    <circle cx="160" cy="68" r="16" fill="#FFFFFF" fill-opacity="0.9"/>
+    <circle cx="114" cy="78" r="12" fill="#FFFFFF" fill-opacity="0.65"/>
+    <circle cx="206" cy="78" r="12" fill="#FFFFFF" fill-opacity="0.65"/>
+    <path d="M126 128 C126 107 141 94 160 94 C179 94 194 107 194 128" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+    <path d="M90 126 C90 111 101 101 115 101" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M230 126 C230 111 219 101 205 101" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="4.5" stroke-linecap="round"/>
+  </svg>`,
+    emergencia: `<svg viewBox="0 0 320 180" fill="none" aria-hidden="true">
+    <path d="M0 126 C84 90 156 156 244 108 C280 88 302 96 320 88 L320 180 L0 180 Z" fill="#000000" fill-opacity="0.18"/>
+    <circle cx="160" cy="90" r="56" fill="#FFFFFF" fill-opacity="0.10"/>
+    <path d="M160 40 C170 64 198 76 198 106 C198 128 181 142 160 142 C139 142 122 128 122 106 C122 92 130 82 139 74 C140 85 147 92 156 94 C150 78 153 58 160 40 Z" fill="#FFFFFF" fill-opacity="0.28" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"/>
+  </svg>`
 };
 
 const CATEGORIAS = {
@@ -118,7 +152,6 @@ function guardarCampana(campana) {
     catch (_) { return false; }
 }
 
-/* Devuelve las campañas con lo recaudado ya sumando las donaciones hechas en este navegador. */
 function obtenerCampanas() {
     const extra = leerDonaciones();
     return [...CAMPANAS, ...leerCampanasPropias()].map((c) => {
@@ -141,17 +174,150 @@ function miniatura(c) {
 
 function barra(c, grande) {
     const pct = Math.round(c.avance * 100);
-    return `<div class="progress${grande ? " big" : ""}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Avance de la campaña"><div style="width:${pct}%"></div></div>`;
+    const completa = pct >= 100 ? " is-complete" : "";
+    return `<div class="progress${grande ? " big" : ""}${completa}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Avance de la campaña"><div style="--target:${pct}%" data-target="${pct}"></div></div>`;
 }
 
-/* Menú móvil (todas las páginas) */
+/* ---------- Motor de animaciones estilo Apple (con respeto a reduced-motion) ---------- */
+const mediaMovimientoReducido = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+function prefiereMovimientoReducido() {
+    return mediaMovimientoReducido.matches;
+}
+
+const observadorRevelado = "IntersectionObserver" in window
+    ? new IntersectionObserver((entradas, obs) => {
+        entradas.forEach((entrada) => {
+            if (!entrada.isIntersecting) return;
+            entrada.target.classList.add("is-visible");
+            obs.unobserve(entrada.target);
+        });
+    }, { threshold: 0.08, rootMargin: "0px 0px -24px 0px" })
+    : null;
+
+function observarRevelados(raiz = document) {
+    const nodos = raiz.querySelectorAll(".reveal:not(.is-visible)");
+    if (!observadorRevelado) {
+        nodos.forEach((n) => n.classList.add("is-visible"));
+        return;
+    }
+    nodos.forEach((n) => observadorRevelado.observe(n));
+}
+
+const observadorBarras = "IntersectionObserver" in window
+    ? new IntersectionObserver((entradas, obs) => {
+        entradas.forEach((entrada) => {
+            if (!entrada.isIntersecting) return;
+            requestAnimationFrame(() => entrada.target.classList.add("is-filled"));
+            obs.unobserve(entrada.target);
+        });
+    }, { threshold: 0.15 })
+    : null;
+
+function observarBarras(raiz = document, inmediato = false) {
+    const barras = raiz.querySelectorAll(".progress:not(.is-filled)");
+    if (inmediato || !observadorBarras || prefiereMovimientoReducido()) {
+        barras.forEach((b) => requestAnimationFrame(() => b.classList.add("is-filled")));
+        return;
+    }
+    barras.forEach((b) => observadorBarras.observe(b));
+}
+
+function animarContador(elemento, objetivo, formatear) {
+    if (!elemento) return;
+    if (prefiereMovimientoReducido()) {
+        elemento.textContent = formatear(objetivo);
+        return;
+    }
+    const duracion = 900;
+    const inicio = performance.now();
+
+    function paso(ahora) {
+        const t = Math.min((ahora - inicio) / duracion, 1);
+        const progreso = t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+        elemento.textContent = formatear(Math.round(objetivo * progreso));
+        if (t < 1) requestAnimationFrame(paso);
+    }
+
+    requestAnimationFrame(paso);
+}
+
+function iniciarHeaderScroll() {
+    const header = document.querySelector(".site-header");
+    if (!header) return;
+    let pendiente = false;
+
+    const actualizar = () => {
+        pendiente = false;
+        header.classList.toggle("is-scrolled", window.scrollY > 12);
+    };
+
+    window.addEventListener("scroll", () => {
+        if (pendiente) return;
+        pendiente = true;
+        requestAnimationFrame(actualizar);
+    }, { passive: true });
+
+    actualizar();
+}
+
+function iniciarParallaxHero() {
+    const capa = document.querySelector("[data-parallax]");
+    if (!capa) return;
+    const factor = Number(capa.dataset.parallax) || 0.08;
+    let pendiente = false;
+
+    const actualizar = () => {
+        pendiente = false;
+        if (prefiereMovimientoReducido()) {
+            capa.style.transform = "";
+            return;
+        }
+        const desplazamiento = Math.min(window.scrollY, 480) * factor;
+        capa.style.transform = `translate3d(0, ${desplazamiento.toFixed(1)}px, 0)`;
+    };
+
+    window.addEventListener("scroll", () => {
+        if (pendiente || prefiereMovimientoReducido()) return;
+        pendiente = true;
+        requestAnimationFrame(actualizar);
+    }, { passive: true });
+}
+
+/* Menú móvil + utilidades globales */
 document.addEventListener("DOMContentLoaded", () => {
+    iniciarHeaderScroll();
+    observarRevelados(document);
+
     const btn = document.getElementById("menu-btn");
     const nav = document.getElementById("nav");
     if (!btn || !nav) return;
+
+    const cerrarMenu = () => {
+        if (!nav.classList.contains("open")) return;
+        nav.classList.remove("open");
+        btn.setAttribute("aria-expanded", "false");
+        btn.setAttribute("aria-label", "Abrir menú");
+    };
+
     btn.addEventListener("click", () => {
         const abierto = nav.classList.toggle("open");
         btn.setAttribute("aria-expanded", String(abierto));
+        btn.setAttribute("aria-label", abierto ? "Cerrar menú" : "Abrir menú");
+    });
+
+    nav.querySelectorAll("a").forEach((enlace) => enlace.addEventListener("click", cerrarMenu));
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && nav.classList.contains("open")) {
+            cerrarMenu();
+            btn.focus();
+        }
+    });
+
+    document.addEventListener("click", (e) => {
+        if (!nav.classList.contains("open")) return;
+        if (!nav.contains(e.target) && !btn.contains(e.target)) cerrarMenu();
     });
 });
 
@@ -162,17 +328,73 @@ function iniciarInicio() {
     const $categoria = document.getElementById("categoria");
     const $orden = document.getElementById("orden");
     const $conteo = document.getElementById("conteo");
+    const $destacada = document.getElementById("destacada");
+    const $pills = document.getElementById("cat-pills");
+    let primerRender = true;
 
     $categoria.innerHTML = '<option value="">Todas</option>' +
         Object.entries(CATEGORIAS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+
+    function pintarPills() {
+        if (!$pills) return;
+        const opciones = [["", "Todas"], ...Object.entries(CATEGORIAS)];
+        $pills.innerHTML = opciones.map(([k, v]) => {
+            const activa = $categoria.value === k;
+            return `<button type="button" class="cat-pill${activa ? " is-active" : ""}" data-cat="${k}" aria-pressed="${activa}">${esc(v)}</button>`;
+        }).join("");
+    }
+
+    function sincronizarPills() {
+        if (!$pills) return;
+        const actual = $categoria.value;
+        $pills.querySelectorAll(".cat-pill").forEach((pill) => {
+            const activa = pill.dataset.cat === actual;
+            pill.classList.toggle("is-active", activa);
+            pill.setAttribute("aria-pressed", String(activa));
+        });
+    }
+
+    if ($pills) {
+        pintarPills();
+        $pills.addEventListener("click", (e) => {
+            const btn = e.target.closest(".cat-pill");
+            if (!btn) return;
+            $categoria.value = btn.dataset.cat;
+            sincronizarPills();
+            pintar();
+        });
+    }
+
+    function pintarDestacada() {
+        if (!$destacada) return;
+        const todas = obtenerCampanas();
+        const c = todas.find((item) => item.id === "cirugia-valentina") || todas[0];
+        if (!c) return;
+        const pct = Math.round(c.avance * 100);
+        $destacada.innerHTML = `<a class="featured-card" href="campana.html?id=${encodeURIComponent(c.id)}">
+      ${miniatura(c)}
+      <div class="featured-body">
+        <span class="featured-badge">Campaña destacada</span>
+        <h2>${esc(c.titulo)}</h2>
+        <div class="featured-pct-row">
+          <span>${fmtUSD.format(c.recaudado)} de ${fmtUSD.format(c.meta)}</span>
+          <strong>${pct}%</strong>
+        </div>
+        ${barra(c)}
+      </div>
+    </a>`;
+        observarBarras($destacada);
+    }
 
     function quitarTildes(s) {
         return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
     }
 
-    function tarjeta(c) {
+    function tarjeta(c, indice, animacion) {
         const pct = Math.round(c.avance * 100);
-        return `<article class="card">
+        const stagger = Math.min(indice, 5);
+        const claseAnim = animacion === "reveal" ? " reveal" : "";
+        return `<article class="card${claseAnim}" data-id="${esc(c.id)}" style="--stagger:${stagger}">
       <a class="card-link" href="campana.html?id=${encodeURIComponent(c.id)}">
         ${miniatura(c)}
         <div class="card-body">
@@ -195,25 +417,100 @@ function iniciarInicio() {
     }
 
     function pintar() {
+        sincronizarPills();
+
+        const posicionesPrevias = new Map();
+        if (!primerRender) {
+            $lista.querySelectorAll(".card[data-id]").forEach((card) => {
+                posicionesPrevias.set(card.dataset.id, card.getBoundingClientRect());
+            });
+        }
+
         const q = quitarTildes($buscar.value.trim());
         const cat = $categoria.value;
         let lista = obtenerCampanas().filter((c) =>
             (!cat || c.categoria === cat) &&
             (!q || quitarTildes(`${c.titulo} ${c.resumen} ${c.ciudad} ${CATEGORIAS[c.categoria]}`).includes(q)));
         lista = ordenar(lista, $orden.value);
-        $lista.innerHTML = lista.length ? lista.map(tarjeta).join("")
-            : '<p class="empty">No encontramos campañas con esos filtros. Prueba con otra búsqueda.</p>';
+
+        const modo = primerRender ? "reveal" : "filter";
+        $lista.innerHTML = lista.length
+            ? lista.map((c, idx) => tarjeta(c, idx, modo)).join("")
+            : '<p class="empty card-enter">No encontramos campañas con esos filtros. Prueba con otra búsqueda.</p>';
         $conteo.textContent = `${lista.length} ${lista.length === 1 ? "campaña" : "campañas"}`;
+
+        if (primerRender) {
+            observarRevelados($lista);
+            observarBarras($lista);
+            primerRender = false;
+            return;
+        }
+
+        const tarjetas = $lista.querySelectorAll(".card[data-id]");
+        const sinMovimiento = prefiereMovimientoReducido();
+
+        tarjetas.forEach((card, idx) => {
+            const previa = posicionesPrevias.get(card.dataset.id);
+            if (previa && !sinMovimiento) {
+                const actual = card.getBoundingClientRect();
+                const dx = previa.left - actual.left;
+                const dy = previa.top - actual.top;
+                if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
+                    card.style.transition = "none";
+                    card.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+                    card.getBoundingClientRect();
+                    card.style.transition = "transform 0.55s cubic-bezier(0.16, 1, 0.3, 1)";
+                    card.style.transform = "translate3d(0, 0, 0)";
+                    const limpiar = () => {
+                        card.style.transition = "";
+                        card.style.transform = "";
+                    };
+                    card.addEventListener("transitionend", limpiar, { once: true });
+                    setTimeout(limpiar, 600);
+                }
+            } else {
+                card.style.setProperty("--stagger", String(Math.min(idx, 5)));
+                card.classList.add("card-enter");
+            }
+        });
+
+        observarBarras($lista, true);
     }
 
     function pintarCifras() {
         const todas = obtenerCampanas();
-        document.getElementById("stat-campanas").textContent = todas.length;
-        document.getElementById("stat-total").textContent = fmtUSD.format(todas.reduce((s, c) => s + c.recaudado, 0));
-        document.getElementById("stat-donantes").textContent = todas.reduce((s, c) => s + c.donantes, 0).toLocaleString("es");
+        const totalCampanas = todas.length;
+        const totalRecaudado = todas.reduce((s, c) => s + c.recaudado, 0);
+        const totalDonantes = todas.reduce((s, c) => s + c.donantes, 0);
+
+        const $campanas = document.getElementById("stat-campanas");
+        const $total = document.getElementById("stat-total");
+        const $donantes = document.getElementById("stat-donantes");
+        const $bloque = document.querySelector(".stats");
+
+        const lanzarContadores = () => {
+            animarContador($campanas, totalCampanas, (n) => String(n));
+            animarContador($total, totalRecaudado, (n) => fmtUSD.format(n));
+            animarContador($donantes, totalDonantes, (n) => n.toLocaleString("es"));
+        };
+
+        if (!$bloque || !("IntersectionObserver" in window) || prefiereMovimientoReducido()) {
+            lanzarContadores();
+            return;
+        }
+
+        const obsStats = new IntersectionObserver((entradas, obs) => {
+            if (!entradas.some((e) => e.isIntersecting)) return;
+            lanzarContadores();
+            obs.disconnect();
+        }, { threshold: 0.2 });
+
+        obsStats.observe($bloque);
     }
 
     [$buscar, $categoria, $orden].forEach((el) => el.addEventListener("input", pintar));
+    iniciarParallaxHero();
+    pintarDestacada();
     pintarCifras();
     pintar();
 }
@@ -237,9 +534,9 @@ function iniciarCampana() {
     }
 
     function pintarDonantes(lista) {
-        return lista.map((d) => {
+        return lista.map((d, idx) => {
             const inicial = d.nombre === "Anónimo" ? "♥" : d.nombre.trim().charAt(0).toUpperCase();
-            return `<li>
+            return `<li class="reveal" style="--stagger:${idx}">
         <span class="avatar" aria-hidden="true">${esc(inicial)}</span>
         <div>
           <strong>${esc(d.nombre)}</strong> · ${fmtUSD.format(d.monto)}
@@ -253,8 +550,9 @@ function iniciarCampana() {
     if (!campana) {
         document.title = "Campaña no encontrada — Latido Social";
         document.getElementById("bc-titulo").textContent = "No encontrada";
-        $vista.innerHTML = `<div class="panel empty"><h1>No encontramos esa campaña</h1>
+        $vista.innerHTML = `<div class="panel empty reveal"><h1>No encontramos esa campaña</h1>
       <p>Puede que el enlace esté incompleto.</p><a class="btn" href="index.html">Ver todas las campañas</a></div>`;
+        observarRevelados($vista);
     } else {
         const c = campana;
         const pct = Math.round(c.avance * 100);
@@ -262,11 +560,15 @@ function iniciarCampana() {
         document.title = `${c.titulo} — Latido Social`;
         document.getElementById("bc-titulo").textContent = c.titulo;
 
+        const estadoMeta = falta
+            ? ` · faltan ${fmtUSD.format(falta)}`
+            : ' · <span class="meta-reached">¡meta alcanzada!</span>';
+
         const panel = `
       <div class="panel">
         <div class="raised">${fmtUSD.format(c.recaudado)} <small>de ${fmtUSD.format(c.meta)}</small></div>
         ${barra(c, true)}
-        <p class="hint"><strong>${pct}%</strong> completado · ${c.donantes.toLocaleString("es")} donantes${falta ? ` · faltan ${fmtUSD.format(falta)}` : " · ¡meta alcanzada!"}</p>
+        <p class="hint"><strong>${pct}%</strong> completado · ${c.donantes.toLocaleString("es")} donantes${estadoMeta}</p>
         <div class="actions">
           <button class="btn btn-lg btn-block js-donar" type="button">Donar ahora</button>
           <button class="btn btn-outline btn-block" id="compartir" type="button">Compartir</button>
@@ -276,9 +578,9 @@ function iniciarCampana() {
 
         $vista.innerHTML = `
       <div class="campaign-layout">
-        <article class="campaign-main">
+        <article class="campaign-main reveal" style="--stagger:0">
           ${miniatura(c)}
-          <p class="tag" style="margin-top:16px">${esc(CATEGORIAS[c.categoria])} · ${esc(c.ciudad)}</p>
+          <p class="tag">${esc(CATEGORIAS[c.categoria])} · ${esc(c.ciudad)}</p>
           <h1>${esc(c.titulo)}</h1>
           <p class="organizer">Organizada por <strong>${esc(c.organizador)}</strong> · Creada el ${esc(fmtFecha.format(new Date(c.creada + "T12:00:00")))}</p>
           <div class="story">
@@ -288,7 +590,7 @@ function iniciarCampana() {
             <ul class="donors">${pintarDonantes(donantesRecientes(c))}</ul>
           </div>
         </article>
-        <aside class="campaign-side" aria-label="Resumen de la campaña">${panel}</aside>
+        <aside class="campaign-side reveal" style="--stagger:1" aria-label="Resumen de la campaña">${panel}</aside>
       </div>
       <div class="mobile-bar">
         <div class="mini"><strong>${fmtUSD.format(c.recaudado)}</strong>${pct}% de ${fmtUSD.format(c.meta)}</div>
@@ -296,12 +598,22 @@ function iniciarCampana() {
       </div>
       <div id="aviso" class="toast" role="status" aria-live="polite" hidden></div>`;
 
-        /* El flujo de pago no se recrea en el Sprint 1 (regla del curso); se implementa con la marca propia en el Sprint 2. */
+        observarRevelados($vista);
+        observarBarras($vista);
+
+        let toastTimer = null;
+        let hideTimer = null;
         document.querySelectorAll(".js-donar").forEach((b) => b.addEventListener("click", () => {
             const aviso = document.getElementById("aviso");
+            clearTimeout(toastTimer);
+            clearTimeout(hideTimer);
             aviso.textContent = "La donación se implementará en el Sprint 2.";
             aviso.hidden = false;
-            setTimeout(() => { aviso.hidden = true; }, 3500);
+            requestAnimationFrame(() => aviso.classList.add("is-shown"));
+            toastTimer = setTimeout(() => {
+                aviso.classList.remove("is-shown");
+                hideTimer = setTimeout(() => { aviso.hidden = true; }, 420);
+            }, 3400);
         }));
 
         document.getElementById("compartir").addEventListener("click", async () => {
@@ -324,6 +636,7 @@ function iniciarCrear() {
     const f = document.getElementById("form");
     const campos = ["titulo", "categoria", "ciudad", "meta", "organizador", "resumen", "historia"];
     const el = (id) => document.getElementById(id);
+    let previewTimer = null;
 
     el("categoria").innerHTML = '<option value="">Elige una categoría</option>' +
         Object.entries(CATEGORIAS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
@@ -336,21 +649,42 @@ function iniciarCrear() {
 
     function contadores() {
         [["titulo", 80], ["resumen", 120], ["historia", 2000]].forEach(([id, max]) => {
-            el("cnt-" + id).textContent = `${el(id).value.length} / ${max}`;
+            const longitud = el(id).value.length;
+            const ratio = longitud / max;
+            const nodo = el("cnt-" + id);
+            nodo.textContent = `${longitud} / ${max}`;
+            nodo.classList.toggle("is-warn", ratio >= 0.8 && ratio < 0.95);
+            nodo.classList.toggle("is-limit", ratio >= 0.95);
         });
     }
 
-    function vistaPrevia() {
+    function vistaPrevia(animar = false) {
         const v = leerForm();
         const c = {
             id: "previa", categoria: v.categoria || "comunidad", ciudad: v.ciudad || "Tu ciudad",
             titulo: v.titulo || "El título de tu campaña", resumen: v.resumen || "Un resumen corto que invite a donar.",
             meta: Number(v.meta) > 0 ? Number(v.meta) : 1000, recaudado: 0, avance: 0
         };
-        el("preview").innerHTML = `<article class="card">${miniatura(c)}<div class="card-body">
-      <span class="tag">${esc(CATEGORIAS[c.categoria])} · ${esc(c.ciudad)}</span>
-      <h3>${esc(c.titulo)}</h3><p>${esc(c.resumen)}</p>${barra(c)}
-      <div class="meta"><span><strong>${fmtUSD.format(0)}</strong> de ${fmtUSD.format(c.meta)}</span><strong>0%</strong></div></div></article>`;
+        const contenedor = el("preview");
+        const renderizar = () => {
+            contenedor.innerHTML = `<article class="card">${miniatura(c)}<div class="card-body">
+        <span class="tag">${esc(CATEGORIAS[c.categoria])} · ${esc(c.ciudad)}</span>
+        <h3>${esc(c.titulo)}</h3><p>${esc(c.resumen)}</p>${barra(c)}
+        <div class="meta"><span><strong>${fmtUSD.format(0)}</strong> de ${fmtUSD.format(c.meta)}</span><strong>0%</strong></div></div></article>`;
+            observarBarras(contenedor, true);
+        };
+
+        if (!animar) {
+            renderizar();
+            return;
+        }
+
+        clearTimeout(previewTimer);
+        contenedor.classList.add("is-updating");
+        renderizar();
+        previewTimer = setTimeout(() => {
+            contenedor.classList.remove("is-updating");
+        }, 140);
     }
 
     function guardarBorrador() {
@@ -389,7 +723,7 @@ function iniciarCrear() {
             .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
     }
 
-    f.addEventListener("input", () => { contadores(); vistaPrevia(); guardarBorrador(); });
+    f.addEventListener("input", () => { contadores(); vistaPrevia(true); guardarBorrador(); });
 
     f.addEventListener("submit", (e) => {
         e.preventDefault();
@@ -412,7 +746,7 @@ function iniciarCrear() {
 
     restaurarBorrador();
     contadores();
-    vistaPrevia();
+    vistaPrevia(false);
 }
 
 /* ===== ARRANQUE: cada página indica cuál es con data-pagina en <body> ===== */

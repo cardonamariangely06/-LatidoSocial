@@ -7,7 +7,7 @@
   <title>Latido Social — Recaudación de fondos que late contigo</title>
   <meta name="description"
     content="Descubre campañas solidarias, ordénalas por avance y dona en minutos con Latido Social.">
-  <meta name="theme-color" content="#c81e5a">
+  <meta name="theme-color" content="#07070A">
   <link rel="icon" href="img/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -16,87 +16,133 @@
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
   <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="index.html" aria-label="Latido Social, inicio">
-        <img src="img/logo.svg" alt="" width="32" height="32">
-        <span>Latido <b>Social</b></span>
-      </a>
-      <nav id="nav" class="nav" aria-label="Principal">
-        <a href="index.html" aria-current="page">Campañas</a>
-        <a href="#como-funciona">Cómo funciona</a>
-        <a href="crear.html">Crear campaña</a>
-      </nav>
-      <a class="btn header-cta" href="crear.html">Crear campaña</a>
-      <button id="menu-btn" class="menu-btn" aria-expanded="false" aria-controls="nav"
-        aria-label="Abrir menú">&#9776;</button>
+    <div class="container">
+      <div class="header-inner">
+        <a class="brand" href="index.html" aria-label="Latido Social, inicio">
+          <img class="brand-logo" src="img/logo.svg" alt="" width="30" height="30">
+          <span>Latido <b>Social</b></span>
+        </a>
+        <div class="header-right">
+          <nav id="nav" class="nav" aria-label="Principal">
+            <a href="index.html" aria-current="page">Campañas</a>
+            <a href="#como-funciona">Cómo funciona</a>
+            <a href="crear.html">Crear campaña</a>
+          </nav>
+          <a class="btn btn-subtle header-cta" href="crear.html">Crear campaña</a>
+          <button id="menu-btn" class="menu-btn" type="button" aria-expanded="false" aria-controls="nav"
+            aria-label="Abrir menú">
+            <span class="menu-icon" aria-hidden="true">&#9776;</span>
+          </button>
+        </div>
+      </div>
     </div>
   </header>
 
   <main id="contenido">
     <section class="hero">
       <div class="container">
-        <div>
-          <h1>Cada latido cuenta. Ayuda a que una historia llegue a su meta.</h1>
-          <p>Encuentra campañas, compara su avance y crea la tuya en minutos. Sin costos ocultos.</p>
-          <div class="hero-actions">
-            <a class="btn btn-lg" href="#campanas">Explorar campañas</a>
-            <a class="btn btn-outline btn-lg" href="crear.html">Crear campaña</a>
+        <div class="bento-hero">
+          <div class="bento-main hero-layer hero-layer-1">
+            <div class="bento-main-content">
+              <h1>Cada latido cuenta.</h1>
+              <p class="hero-lead hero-layer hero-layer-2">Ayuda a que una historia llegue a su meta. Sin costos
+                ocultos.</p>
+              <div class="hero-actions hero-layer hero-layer-3">
+                <a class="btn btn-lg" href="#campanas">Explorar campañas</a>
+              </div>
+            </div>
+            <svg class="hero-art hero-wave" data-parallax="0.08" viewBox="0 0 360 120" width="360" height="120"
+              role="img" aria-label="Línea de pulso cardíaco">
+              <defs>
+                <linearGradient id="pulse-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.05" />
+                  <stop offset="45%" stop-color="#D7E3F8" stop-opacity="0.85" />
+                  <stop offset="72%" stop-color="#FFFFFF" stop-opacity="1" />
+                  <stop offset="100%" stop-color="#FF5468" stop-opacity="0.7" />
+                </linearGradient>
+              </defs>
+              <polyline points="0,78 130,78 158,78 176,46 196,108 218,16 240,94 258,78 360,78" fill="none"
+                stroke="#8FB6FF" stroke-opacity="0.22" stroke-width="11" stroke-linecap="round"
+                stroke-linejoin="round" />
+              <polyline points="0,78 130,78 158,78 176,46 196,108 218,16 240,94 258,78 360,78" fill="none"
+                stroke="url(#pulse-grad)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
           </div>
-          <div class="stats" aria-label="Cifras de la plataforma">
-            <div class="stat"><strong id="stat-campanas">8</strong><span>campañas activas</span></div>
-            <div class="stat"><strong id="stat-total">$0</strong><span>recaudados</span></div>
-            <div class="stat"><strong id="stat-donantes">0</strong><span>donantes</span></div>
+
+          <div class="stats bento-stats hero-layer hero-layer-2" aria-label="Cifras de la plataforma">
+            <div class="stat">
+              <strong id="stat-campanas">8</strong>
+              <span>campañas activas</span>
+            </div>
+            <div class="stat stat-accent">
+              <strong id="stat-total">$0</strong>
+              <span>recaudados</span>
+            </div>
+            <div class="stat">
+              <strong id="stat-donantes">0</strong>
+              <span>donantes</span>
+            </div>
           </div>
+
+          <div id="destacada" class="bento-featured hero-layer hero-layer-3" aria-label="Campaña destacada"></div>
         </div>
-        <svg class="hero-art" viewBox="0 0 320 260" width="320" height="260" role="img"
-          aria-label="Corazón con línea de pulso">
-          <path
-            d="M160 238C48 150 14 104 14 66 14 30 44 8 80 8c34 0 60 20 80 52 20-32 46-52 80-52 36 0 66 22 66 58 0 38-34 84-146 172Z"
-            fill="#c81e5a" />
-          <polyline points="40,120 100,120 130,66 176,176 208,120 280,120" fill="none" stroke="#fff" stroke-width="10"
-            stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
       </div>
     </section>
 
-    <section id="campanas" class="container" aria-labelledby="titulo-campanas">
-      <h2 id="titulo-campanas" style="margin-top:32px">Campañas</h2>
-      <div class="toolbar">
-        <div class="field">
-          <label for="buscar">Buscar</label>
-          <input id="buscar" class="input" type="search" placeholder="Ej.: salud, biblioteca, Mérida">
+    <section id="campanas" class="section" aria-labelledby="titulo-campanas">
+      <div class="container">
+        <h2 id="titulo-campanas" class="sr-only">Campañas</h2>
+
+        <div class="filter-bar reveal">
+          <div id="cat-pills" class="cat-pills" role="group" aria-label="Filtrar por categoría"></div>
+
+          <div class="toolbar toolbar-compact">
+            <div class="field field-search">
+              <label for="buscar" class="sr-only">Buscar</label>
+              <input id="buscar" class="input" type="search" placeholder="Buscar campañas..." autocomplete="off">
+            </div>
+            <div class="field sr-only">
+              <label for="categoria">Categoría</label>
+              <select id="categoria" class="input"></select>
+            </div>
+            <div class="field field-sort">
+              <label for="orden" class="sr-only">Ordenar por</label>
+              <select id="orden" class="input" aria-label="Ordenar campañas por">
+                <option value="avance-desc">Mayor avance</option>
+                <option value="avance-asc">Menor avance</option>
+                <option value="recientes">Más recientes</option>
+              </select>
+            </div>
+          </div>
         </div>
-        <div class="field">
-          <label for="categoria">Categoría</label>
-          <select id="categoria" class="input"></select>
-        </div>
-        <div class="field">
-          <label for="orden">Ordenar por</label>
-          <select id="orden" class="input">
-            <option value="avance-desc">Mayor avance</option>
-            <option value="avance-asc">Menor avance</option>
-            <option value="recientes">Más recientes</option>
-          </select>
-        </div>
+
+        <p id="conteo" class="hint count-badge" role="status" aria-live="polite"></p>
+        <div id="lista" class="grid"></div>
       </div>
-      <p id="conteo" class="hint" role="status" aria-live="polite"></p>
-      <div id="lista" class="grid"></div>
     </section>
 
-    <section id="como-funciona" class="container" aria-labelledby="titulo-como" style="padding-bottom:24px">
-      <h2 id="titulo-como">Cómo funciona</h2>
-      <div class="grid" style="padding-bottom:0">
-        <div class="panel">
-          <h3>1. Elige una campaña</h3>
-          <p>Compara el avance de cada una y escoge la historia que te mueva.</p>
+    <section id="como-funciona" class="section section-dark" aria-labelledby="titulo-como">
+      <div class="container">
+        <div class="section-head section-head-center reveal">
+          <h2 id="titulo-como">Cómo funciona</h2>
+          <p class="section-subtitle">Tres pasos simples para impulsar una causa con total claridad.</p>
         </div>
-        <div class="panel">
-          <h3>2. Crea la tuya</h3>
-          <p>Publica tu campaña con una meta clara y una vista previa en vivo antes de salir.</p>
-        </div>
-        <div class="panel">
-          <h3>3. Sigue el avance</h3>
-          <p>La barra de progreso y la lista de donantes se actualizan en cuanto donas.</p>
+        <div class="grid steps-grid">
+          <div class="panel step-card reveal" style="--stagger:0">
+            <span class="step-num" aria-hidden="true">01</span>
+            <h3>1. Elige una campaña</h3>
+            <p>Compara el avance de cada una y escoge la historia que te mueva.</p>
+          </div>
+          <div class="panel step-card reveal" style="--stagger:1">
+            <span class="step-num" aria-hidden="true">02</span>
+            <h3>2. Crea la tuya</h3>
+            <p>Publica tu campaña con una meta clara y una vista previa en vivo antes de salir.</p>
+          </div>
+          <div class="panel step-card reveal" style="--stagger:2">
+            <span class="step-num" aria-hidden="true">03</span>
+            <h3>3. Sigue el avance</h3>
+            <p>La barra de progreso y la lista de donantes se actualizan en cuanto donas.</p>
+          </div>
         </div>
       </div>
     </section>
