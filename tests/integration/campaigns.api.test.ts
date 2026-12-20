@@ -141,4 +141,49 @@ describe('API /api/campaigns', () => {
     expect(list.status).toBe(200);
     expect(list.body).toHaveLength(1);
   });
+
+  it('devuelve un respaldo JSON de las campañas (GET /api/campaigns/backup)', async () => {
+    await request(app).post('/api/campaigns').send({
+      organizerId,
+      title: 'Campaña respaldo JSON',
+      description: 'Descripción completa para respaldo JSON de campañas.',
+      goalAmount: 1200,
+    });
+
+    const backup = await request(app).get('/api/campaigns/backup');
+    expect(backup.status).toBe(200);
+    expect(backup.body.total).toBe(1);
+    expect(backup.body.campaigns[0].title).toBe('Campaña respaldo JSON');
+  });
+
+  it('importa 1.000 filas CSV, reporta errores línea por línea y exporta CSV (H5.3)', async () => {
+    const lines = ['organizerId,title,description,goalAmount,deadline'];
+    for (let i = 1; i <= 1000; i++) {
+      lines.push(`${organizerId},Campaña CSV #${i},Descripción solidaria cargada desde CSV #${i}.,${200 + i},2026-12-31`);
+    }
+    // Línea 1002 con error de título corto
+    lines.push(`${organizerId},No,Descripción suficientemente larga para prueba.,500,2026-12-31`);
+    // Línea 1003 con meta inválida
+    lines.push(`${organizerId},Campaña con meta mala,Descripción suficientemente larga para prueba.,-100,2026-12-31`);
+
+    const importRes = await request(app)
+      .post('/api/campaigns/import')
+      .set('Content-Type', 'text/csv')
+      .send(lines.join('\n'));
+
+    expect(importRes.status).toBe(201);
+    expect(importRes.body.imported).toBe(1000);
+    expect(importRes.body.totalErrors).toBe(2);
+    expect(importRes.body.errors[0].line).toBe(1002);
+    expect(importRes.body.errors[1].line).toBe(1003);
+
+    const { rows } = await pool.query<{ total: string }>('SELECT COUNT(*) AS total FROM campana');
+    expect(Number(rows[0]!.total)).toBe(1000);
+
+    const exportRes = await request(app).get('/api/campaigns/export.csv');
+    expect(exportRes.status).toBe(200);
+    expect(exportRes.headers['content-type']).toContain('text/csv');
+    expect(exportRes.text).toContain('organizerId,title,description,goalAmount');
+    expect(exportRes.text).toContain('Campaña CSV #1000');
+  });
 });

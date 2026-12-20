@@ -44,6 +44,10 @@ export function startCampaignView(): void {
     const lookupInput = document.getElementById('campaign-lookup-input') as HTMLInputElement | null;
     const lookupBtn = document.getElementById('campaign-lookup-btn') as HTMLButtonElement | null;
     const lookupResult = document.getElementById('lookup-result');
+    const csvFileInput = document.getElementById('csv-file-input') as HTMLInputElement | null;
+    const csvImportBtn = document.getElementById('csv-import-btn') as HTMLButtonElement | null;
+    const csvStatus = document.getElementById('csv-status');
+    const csvErrorsList = document.getElementById('csv-errors');
 
     let campaigns: Campaign[] = [];
     let busyHistory = false;
@@ -283,6 +287,42 @@ export function startCampaignView(): void {
         lookupResult.textContent = found
             ? `Encontrada en O(1): ${found.title} — Meta $${found.goalAmount}`
             : `No existe ninguna campaña con el código ${key}.`;
+    });
+
+    // H5.3: importar archivo CSV desde el navegador y mostrar errores línea por línea.
+    csvImportBtn?.addEventListener('click', async () => {
+        if (!csvFileInput || !csvStatus || !csvErrorsList) return;
+        const file = csvFileInput.files?.[0];
+        if (!file) {
+            csvStatus.textContent = 'Selecciona un archivo .csv antes de importar.';
+            return;
+        }
+
+        csvStatus.textContent = 'Importando CSV...';
+        csvErrorsList.replaceChildren();
+        try {
+            const text = await file.text();
+            const result = await campaignApi.importCsv(text);
+            csvStatus.textContent = `Importadas: ${result.imported} campañas | Errores: ${result.totalErrors}`;
+
+            if (result.errors.length > 0) {
+                csvErrorsList.replaceChildren(
+                    ...result.errors.slice(0, 20).map((err) => {
+                        const li = document.createElement('li');
+                        li.textContent = `Línea ${err.line}: ${err.message}`;
+                        return li;
+                    }),
+                );
+            }
+
+            if (result.imported > 0) {
+                pushActivity(`Importación CSV: ${result.imported} campañas cargadas`);
+                enqueueNotification(`Carga masiva CSV: ${result.imported} campañas`, 2);
+                await load();
+            }
+        } catch (error) {
+            csvStatus.textContent = error instanceof Error ? error.message : 'Error al importar CSV';
+        }
     });
 
     // Atajos de teclado globales: Ctrl+Z (Deshacer) y Ctrl+Y / Ctrl+Shift+Z (Rehacer).

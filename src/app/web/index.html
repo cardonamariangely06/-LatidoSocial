@@ -79,6 +79,24 @@
       <p id="queue-status" class="muted" role="status" aria-live="polite">Sin avisos pendientes.</p>
     </section>
 
+    <section aria-labelledby="csv-title">
+      <h2 id="csv-title">Importar / Exportar CSV y respaldo JSON</h2>
+      <div class="actions" style="margin-bottom: 12px;">
+        <a href="/api/campaigns/export.csv" download="latidosocial-campanas.csv">
+          <button type="button" class="secondary">Exportar CSV</button>
+        </a>
+        <a href="/api/campaigns/backup" download="latidosocial-backup.json">
+          <button type="button" class="secondary">Descargar respaldo JSON</button>
+        </a>
+      </div>
+      <div class="row" style="align-items: center;">
+        <input id="csv-file-input" type="file" accept=".csv,text/csv" aria-label="Archivo CSV de campañas" />
+        <button id="csv-import-btn" type="button">Importar CSV</button>
+      </div>
+      <p id="csv-status" class="muted" role="status" aria-live="polite"></p>
+      <ul id="csv-errors" class="error"></ul>
+    </section>
+
     <section aria-labelledby="activity-title">
       <h2 id="activity-title">Historial de actividad (Lista doblemente enlazada)</h2>
       <ul id="activity-list" class="campaign-list"></ul>

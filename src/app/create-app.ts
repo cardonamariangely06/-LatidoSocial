@@ -22,7 +22,7 @@ export function createApp(pool: Pool, options: AppOptions = {}): Express {
   const app = express();
 
   app.disable('x-powered-by');
-  app.use(express.json({ limit: '100kb' }));
+  app.use(express.json({ limit: '2mb' }));
 
   app.use((req, _res, next) => {
     logger.debug(`${req.method} ${req.url}`);

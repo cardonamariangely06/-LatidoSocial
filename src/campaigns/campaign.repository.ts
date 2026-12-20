@@ -97,6 +97,49 @@ export function createCampaignRepository(pool: Pool) {
             const result = await pool.query('DELETE FROM campana WHERE id = $1', [id]);
             return (result.rowCount ?? 0) > 0;
         },
+
+        /** Inserta múltiples campañas en lotes parametrizados dentro de una transacción (H5.3). */
+        async createMany(inputs: readonly CampaignInput[]): Promise<number> {
+            if (inputs.length === 0) return 0;
+
+            const client = await pool.connect();
+            try {
+                await client.query('BEGIN');
+                const batchSize = 200;
+                let inserted = 0;
+
+                for (let start = 0; start < inputs.length; start += batchSize) {
+                    const batch = inputs.slice(start, start + batchSize);
+                    const params: unknown[] = [];
+                    const placeholders = batch.map((item, idx) => {
+                        const base = idx * 5;
+                        params.push(
+                            item.organizerId,
+                            item.title,
+                            item.description,
+                            item.goalAmount,
+                            item.deadline || null,
+                        );
+                        return `($${base + 1}, $${base + 2}, $${base + 3}, $${base + 4}, $${base + 5})`;
+                    });
+
+                    const result = await client.query(
+                        `INSERT INTO campana (organizador_id, titulo, descripcion, meta_monto, fecha_limite)
+                         VALUES ${placeholders.join(', ')}`,
+                        params,
+                    );
+                    inserted += result.rowCount ?? batch.length;
+                }
+
+                await client.query('COMMIT');
+                return inserted;
+            } catch (error) {
+                await client.query('ROLLBACK');
+                throw error;
+            } finally {
+                client.release();
+            }
+        },
     };
 }
 
