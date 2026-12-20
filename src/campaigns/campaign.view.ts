@@ -1,4 +1,5 @@
 import { DoublyLinkedList } from '../shared/structures/linked-list.ts';
+import { PriorityQueue } from '../shared/structures/queue.ts';
 import { UndoRedoHistory } from '../shared/structures/undo-redo.ts';
 import { campaignApi } from './campaign.api.ts';
 import type { Campaign } from './campaign.model.ts';
@@ -7,14 +8,19 @@ type CampaignAction =
     | { type: 'create'; campaign: Campaign }
     | { type: 'delete'; campaign: Campaign };
 
+type CampaignNotification = {
+    label: string;
+    priority: number;
+};
+
 /** Convierte una campaña existente en los datos necesarios para volver a crearla. */
-function toCampaignInput(camp: Campaign) {
+function toCampaignInput(campaign: Campaign) {
     return {
-        organizerId: camp.organizerId,
-        title: camp.title,
-        description: camp.description,
-        goalAmount: camp.goalAmount,
-        deadline: camp.deadline,
+        organizerId: campaign.organizerId,
+        title: campaign.title,
+        description: campaign.description,
+        goalAmount: campaign.goalAmount,
+        deadline: campaign.deadline,
     };
 }
 
@@ -32,6 +38,10 @@ export function startCampaignView(): void {
     const historyStatus = document.getElementById('history-status');
     const activityList = document.getElementById('activity-list');
 
+    const queueCount = document.getElementById('queue-count');
+    const queueStatus = document.getElementById('queue-status');
+    const processQueueBtn = document.getElementById('process-queue-btn') as HTMLButtonElement | null;
+
     let campaigns: Campaign[] = [];
     let busyHistory = false;
 
@@ -40,6 +50,9 @@ export function startCampaignView(): void {
 
     // H3.1: lista doblemente enlazada para el historial cronológico de acciones en la sesión.
     const activityTrail = new DoublyLinkedList<string>();
+
+    // H3.3: cola de prioridad para procesar avisos (1 = emergencia/alta meta, 2 = normal, 3 = baja).
+    const notificationQueue = new PriorityQueue<CampaignNotification>();
 
     /** Registra un evento en la lista doblemente enlazada (máximo 10 visibles). */
     function pushActivity(message: string): void {
@@ -58,27 +71,50 @@ export function startCampaignView(): void {
         }
     }
 
+    /** Encola una notificación según su prioridad y actualiza el contador visual. */
+    function enqueueNotification(label: string, priority: number): void {
+        notificationQueue.enqueue({ label, priority }, priority);
+        updateQueueControls();
+    }
+
+    /** Actualiza el botón, el contador y el estado de la cola de notificaciones. */
+    function updateQueueControls(processedText?: string): void {
+        if (queueCount) queueCount.textContent = `(${notificationQueue.size})`;
+        if (processQueueBtn) processQueueBtn.disabled = notificationQueue.isEmpty();
+        if (queueStatus) {
+            if (processedText) {
+                queueStatus.textContent = processedText;
+            } else {
+                const next = notificationQueue.peek();
+                queueStatus.textContent = next
+                    ? `Siguiente en cola (prioridad ${next.priority}): ${next.label}`
+                    : 'Sin avisos pendientes.';
+            }
+        }
+    }
+
     /** Dibuja las campañas activas y el historial de actividad en el DOM. */
     function render(): void {
         if (list) {
             list.replaceChildren(
-                ...campaigns.map((camp) => {
+                ...campaigns.map((campaign) => {
                     const item = document.createElement('li');
                     item.className = 'campaign-card';
 
                     const title = document.createElement('h3');
-                    title.textContent = camp.title;
+                    title.textContent = campaign.title;
 
                     const desc = document.createElement('p');
-                    desc.textContent = camp.description;
+                    desc.textContent = campaign.description;
 
                     const goal = document.createElement('span');
-                    goal.textContent = `Meta: $${camp.goalAmount} | Recaudado: $${camp.raisedAmount}`;
+                    goal.className = 'meta';
+                    goal.textContent = `Meta: $${campaign.goalAmount} | Recaudado: $${campaign.raisedAmount}`;
 
                     const removeBtn = document.createElement('button');
                     removeBtn.type = 'button';
                     removeBtn.textContent = 'Eliminar';
-                    removeBtn.addEventListener('click', () => void removeCampaign(camp));
+                    removeBtn.addEventListener('click', () => void removeCampaign(campaign));
 
                     item.append(title, desc, goal, removeBtn);
                     return item;
@@ -97,6 +133,7 @@ export function startCampaignView(): void {
         }
 
         updateHistoryControls();
+        updateQueueControls();
     }
 
     /** Carga las campañas desde la API al abrir la página. */
@@ -110,12 +147,13 @@ export function startCampaignView(): void {
     }
 
     /** Elimina una campaña y guarda la acción en la pila para poder deshacerla. */
-    async function removeCampaign(camp: Campaign): Promise<void> {
-        await campaignApi.remove(camp.id);
-        campaigns = campaigns.filter((c) => c.id !== camp.id);
-        history.record({ type: 'delete', campaign: camp });
-        pushActivity(`Eliminada: ${camp.title}`);
-        updateHistoryControls(`Eliminaste "${camp.title}". Pulsa Ctrl+Z para deshacer.`);
+    async function removeCampaign(campaign: Campaign): Promise<void> {
+        await campaignApi.remove(campaign.id);
+        campaigns = campaigns.filter((c) => c.id !== campaign.id);
+        history.record({ type: 'delete', campaign });
+        pushActivity(`Eliminada: ${campaign.title}`);
+        enqueueNotification(`Campaña eliminada: ${campaign.title}`, 3);
+        updateHistoryControls(`Eliminaste "${campaign.title}". Pulsa Ctrl+Z para deshacer.`);
         render();
     }
 
@@ -124,7 +162,6 @@ export function startCampaignView(): void {
         if (busyHistory) return;
         const action = history.undo();
         if (!action) return;
-
         busyHistory = true;
         try {
             if (action.type === 'create') {
@@ -154,7 +191,6 @@ export function startCampaignView(): void {
         if (busyHistory) return;
         const action = history.redo();
         if (!action) return;
-
         busyHistory = true;
         try {
             if (action.type === 'create') {
@@ -185,8 +221,7 @@ export function startCampaignView(): void {
             if (formError) formError.textContent = '';
             try {
                 const organizerId = organizerInput?.value ? Number(organizerInput.value) : 1;
-                const deadline = deadlineInput?.value?.trim() || null;
-
+                const deadline = deadlineInput?.value.trim() || null;
                 const created = await campaignApi.create({
                     organizerId,
                     title: titleInput.value,
@@ -196,7 +231,9 @@ export function startCampaignView(): void {
                 });
                 campaigns = [created, ...campaigns];
                 history.record({ type: 'create', campaign: created });
-                pushActivity(`Creada: ${created.title}`);
+                pushActivity(`Creado: ${created.title}`);
+                const priority = created.goalAmount >= 5000 ? 1 : 2;
+                enqueueNotification(`Nueva campaña: ${created.title} ($${created.goalAmount})`, priority);
                 form.reset();
                 updateHistoryControls(`Publicaste "${created.title}". Pulsa Ctrl+Z para deshacer.`);
                 render();
@@ -211,6 +248,14 @@ export function startCampaignView(): void {
     undoBtn?.addEventListener('click', () => void handleUndo());
     redoBtn?.addEventListener('click', () => void handleRedo());
 
+    processQueueBtn?.addEventListener('click', () => {
+        const next = notificationQueue.dequeue();
+        if (!next) return;
+        pushActivity(`Aviso procesado (P${next.priority}): ${next.label}`);
+        updateQueueControls(`Procesado (prioridad ${next.priority}): ${next.label}`);
+        render();
+    });
+
     // Atajos de teclado globales: Ctrl+Z (Deshacer) y Ctrl+Y / Ctrl+Shift+Z (Rehacer).
     document.addEventListener('keydown', (event) => {
         const target = event.target;
@@ -219,7 +264,6 @@ export function startCampaignView(): void {
         }
         const mod = event.ctrlKey || event.metaKey;
         if (!mod) return;
-
         const key = event.key.toLowerCase();
         if (key === 'z' && !event.shiftKey) {
             event.preventDefault();

@@ -64,6 +64,14 @@
       <ul id="campaign-list" class="campaign-list"></ul>
     </section>
 
+    <section aria-labelledby="queue-title">
+      <div class="row" style="justify-content: space-between; align-items: center;">
+        <h2 id="queue-title">Cola de notificaciones (PriorityQueue) <span id="queue-count" class="count">(0)</span></h2>
+        <button id="process-queue-btn" type="button" class="secondary" disabled>Procesar siguiente aviso</button>
+      </div>
+      <p id="queue-status" class="muted" role="status" aria-live="polite">Sin avisos pendientes.</p>
+    </section>
+
     <section aria-labelledby="activity-title">
       <h2 id="activity-title">Historial de actividad (Lista doblemente enlazada)</h2>
       <ul id="activity-list" class="campaign-list"></ul>
