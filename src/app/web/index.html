@@ -1,42 +1,80 @@
 <!doctype html>
 <html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Mi producto · proyecto de Lenguaje de Programación" />
-    <title>Mi producto</title>
-    <link rel="stylesheet" href="./styles.css" />
-  </head>
-  <body>
-    <header class="site-header">
-      <h1>Mi producto</h1>
-      <p>Plantilla de ejemplo. Reemplaza esta pantalla por la de tu producto.</p>
-    </header>
 
-    <main>
-      <section aria-labelledby="new-task-title">
-        <h2 id="new-task-title">Nueva tarea</h2>
-        <form id="task-form" novalidate>
-          <label for="task-title">Título</label>
-          <div class="row">
-            <input id="task-title" name="title" type="text" maxlength="120" required autocomplete="off" />
-            <button type="submit">Agregar</button>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="LatidoSocial · Plataforma de recaudación de fondos solidarios" />
+  <title>LatidoSocial · Campañas solidarias</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+
+<body>
+  <header class="site-header">
+    <h1>LatidoSocial</h1>
+    <p>Cada latido cuenta. Crea y apoya campañas solidarias con transparencia.</p>
+  </header>
+
+  <main>
+    <section aria-labelledby="new-campaign-title">
+      <h2 id="new-campaign-title">Nueva campaña</h2>
+      <form id="campaign-form" novalidate>
+        <input id="campaign-organizer" name="organizerId" type="hidden" value="1" />
+
+        <div class="field">
+          <label for="campaign-title">Título</label>
+          <input id="campaign-title" name="title" type="text" maxlength="150" required autocomplete="off"
+            placeholder="Ej.: Jornada médica comunitaria" />
+        </div>
+
+        <div class="field">
+          <label for="campaign-desc">Descripción</label>
+          <textarea id="campaign-desc" name="description" rows="3" required
+            placeholder="Explica la causa y cómo se usarán los fondos..."></textarea>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="campaign-goal">Meta ($)</label>
+            <input id="campaign-goal" name="goalAmount" type="number" min="1" step="0.01" required />
           </div>
-          <p id="form-error" class="error" role="alert"></p>
-        </form>
-      </section>
+          <div class="field">
+            <label for="campaign-deadline">Fecha límite</label>
+            <input id="campaign-deadline" name="deadline" type="date" />
+          </div>
+        </div>
 
-      <section aria-labelledby="list-title">
-        <h2 id="list-title">Tareas <span id="task-count" class="count"></span></h2>
-        <ul id="task-list" class="task-list"></ul>
-        <p id="empty-state" class="muted" hidden>Todavía no hay tareas.</p>
-      </section>
-    </main>
+        <div class="actions">
+          <button type="submit">Publicar campaña</button>
+        </div>
 
-    <footer class="site-footer">
-      <p>Lenguaje de Programación · 2026</p>
-    </footer>
+        <p id="form-error" class="error" role="alert"></p>
+      </form>
+    </section>
 
-    <script type="module" src="./main.ts"></script>
-  </body>
+    <section aria-labelledby="list-title">
+      <div class="row" style="justify-content: space-between; align-items: center;">
+        <h2 id="list-title">Campañas activas</h2>
+        <div class="actions">
+          <button id="undo-btn" type="button" class="secondary" disabled>Deshacer (Ctrl+Z)</button>
+          <button id="redo-btn" type="button" class="secondary" disabled>Rehacer (Ctrl+Y)</button>
+        </div>
+      </div>
+      <p id="history-status" class="muted" role="status" aria-live="polite"></p>
+      <ul id="campaign-list" class="campaign-list"></ul>
+    </section>
+
+    <section aria-labelledby="activity-title">
+      <h2 id="activity-title">Historial de actividad (Lista doblemente enlazada)</h2>
+      <ul id="activity-list" class="campaign-list"></ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>LatidoSocial · Lenguaje de Programación III</p>
+  </footer>
+
+  <script type="module" src="./main.ts"></script>
+</body>
+
 </html>
