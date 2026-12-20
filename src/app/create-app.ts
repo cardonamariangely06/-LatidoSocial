@@ -10,10 +10,15 @@ import { createUserRepository } from '../users/user.repository.ts';
 import { createUserRouter } from '../users/user.routes.ts';
 import type { Pool } from '../shared/db.ts';
 import { logger } from '../shared/logger.ts';
+import type { OperationLog } from '../shared/operation-log.ts';
 
 const webDist = path.resolve(import.meta.dirname, '../../dist/web');
 
-export function createApp(pool: Pool): Express {
+export type AppOptions = {
+  operationLog?: OperationLog;
+};
+
+export function createApp(pool: Pool, options: AppOptions = {}): Express {
   const app = express();
 
   app.disable('x-powered-by');
@@ -35,7 +40,7 @@ export function createApp(pool: Pool): Express {
   const donationRepo = createDonationRepository(pool);
   const userRepo = createUserRepository(pool);
 
-  app.use('/api/campaigns', createCampaignRouter(campaignRepo));
+  app.use('/api/campaigns', createCampaignRouter(campaignRepo, options.operationLog));
   app.use('/api/donations', createDonationRouter(donationRepo));
   app.use('/api/users', createUserRouter(userRepo));
 
