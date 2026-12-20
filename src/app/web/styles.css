@@ -66,13 +66,30 @@ label {
   margin-bottom: 4px;
 }
 
-.row {
-  display: flex;
-  gap: 8px;
+.field {
+  flex: 1;
+  margin-bottom: 12px;
 }
 
-input[type='text'] {
-  flex: 1;
+.row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+input[type='text'],
+input[type='number'],
+input[type='date'],
+input[type='search'],
+select,
+textarea {
+  width: 100%;
   min-width: 0;
   padding: 10px 12px;
   border: 1px solid var(--border);
@@ -91,6 +108,12 @@ button {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+}
+
+button.secondary {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
 }
 
 button.link {
@@ -117,29 +140,26 @@ button.link {
   font-weight: 400;
 }
 
-.task-list {
+.campaign-list {
   list-style: none;
   margin: 0;
   padding: 0;
-}
-
-.task {
-  display: flex;
-  align-items: center;
+  display: grid;
   gap: 12px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--border);
 }
 
-.task label {
-  flex: 1;
+.campaign-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.campaign-card h3,
+.campaign-card p {
   margin: 0;
-  font-weight: 400;
-}
-
-.task.done label {
-  text-decoration: line-through;
-  color: var(--muted);
 }
 
 .site-footer {
