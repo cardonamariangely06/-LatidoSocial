@@ -2,6 +2,7 @@
 // Cuando implementes cada una, reemplaza `it.todo` por pruebas reales.
 // Criterio de H8.1: al menos 20 pruebas unitarias en verde al final del semestre.
 import { describe, expect, it } from 'vitest';
+import { HashTable } from '../../src/shared/structures/hash-table.ts';
 import { DoublyLinkedList } from '../../src/shared/structures/linked-list.ts';
 import { PriorityQueue, Queue } from '../../src/shared/structures/queue.ts';
 
@@ -125,5 +126,84 @@ describe('Queue (H3.3)', () => {
       expect(current).toBeGreaterThanOrEqual(previous);
       previous = current;
     }
+  });
+});
+
+describe('HashTable (H3.4)', () => {
+  it('set y get guardan y recuperan por clave', () => {
+    const table = new HashTable<{ title: string; goal: number }>();
+    table.set('CAMP-1', { title: 'Salud comunitaria', goal: 1500 });
+    table.set('CAMP-2', { title: 'Útiles escolares', goal: 800 });
+
+    expect(table.size).toBe(2);
+    expect(table.has('CAMP-1')).toBe(true);
+    expect(table.has('CAMP-99')).toBe(false);
+    expect(table.get('CAMP-1')).toEqual({ title: 'Salud comunitaria', goal: 1500 });
+
+    // Actualizar una clave existente no debe duplicar ni cambiar size
+    table.set('CAMP-1', { title: 'Salud comunitaria ampliada', goal: 2000 });
+    expect(table.size).toBe(2);
+    expect(table.get('CAMP-1')?.goal).toBe(2000);
+
+    // Eliminar una clave
+    expect(table.delete('CAMP-2')).toBe(true);
+    expect(table.delete('CAMP-2')).toBe(false);
+    expect(table.size).toBe(1);
+    expect(table.get('CAMP-2')).toBeUndefined();
+  });
+
+  it('resuelve colisiones sin perder datos', () => {
+    const table = new HashTable<number>(4);
+    table.set('A', 1); // 65 % 4 = 1
+    table.set('E', 2); // 69 % 4 = 1 (colisión garantizada)
+    table.set('I', 3); // 73 % 4 = 1 (colisión garantizada)
+
+    expect(table.size).toBe(3);
+    expect(table.get('A')).toBe(1);
+    expect(table.get('E')).toBe(2);
+    expect(table.get('I')).toBe(3);
+
+    expect(table.delete('E')).toBe(true);
+    expect(table.get('A')).toBe(1);
+    expect(table.get('E')).toBeUndefined();
+    expect(table.get('I')).toBe(3);
+  });
+
+  it('crece (rehash) al superar el factor de carga', () => {
+    const table = new HashTable<string>(4);
+    expect(table.capacity).toBe(4);
+
+    table.set('k1', 'v1');
+    table.set('k2', 'v2');
+    table.set('k3', 'v3');
+    expect(table.capacity).toBe(4);
+
+    table.set('k4', 'v4');
+    expect(table.capacity).toBe(8);
+    expect(table.size).toBe(4);
+    expect(table.get('k1')).toBe('v1');
+    expect(table.get('k4')).toBe('v4');
+  });
+
+  it('busca en tiempo constante promedio con 10.000 claves', () => {
+    const table = new HashTable<number>();
+    const total = 10_000;
+
+    for (let i = 1; i <= total; i++) {
+      table.set(`CAMP-${i}`, i * 10);
+    }
+
+    expect(table.size).toBe(total);
+    expect(table.capacity).toBeGreaterThan(total);
+
+    const start = performance.now();
+    let found = 0;
+    for (let i = 1; i <= total; i++) {
+      if (table.get(`CAMP-${i}`) === i * 10) found++;
+    }
+    const elapsedMs = performance.now() - start;
+
+    expect(found).toBe(total);
+    expect(elapsedMs).toBeLessThan(200);
   });
 });

@@ -61,6 +61,13 @@
         </div>
       </div>
       <p id="history-status" class="muted" role="status" aria-live="polite"></p>
+      <div class="row" style="margin-bottom: 12px;">
+        <input id="campaign-lookup-input" type="search"
+          placeholder="Buscar campaña por código exacto (ej.: CAMP-1) con HashTable..."
+          aria-label="Buscar campaña por código" />
+        <button id="campaign-lookup-btn" type="button" class="secondary">Buscar O(1)</button>
+      </div>
+      <p id="lookup-result" class="muted" role="status" aria-live="polite"></p>
       <ul id="campaign-list" class="campaign-list"></ul>
     </section>
 

@@ -1,3 +1,4 @@
+import { HashTable } from '../shared/structures/hash-table.ts';
 import { DoublyLinkedList } from '../shared/structures/linked-list.ts';
 import { PriorityQueue } from '../shared/structures/queue.ts';
 import { UndoRedoHistory } from '../shared/structures/undo-redo.ts';
@@ -14,13 +15,13 @@ type CampaignNotification = {
 };
 
 /** Convierte una campaña existente en los datos necesarios para volver a crearla. */
-function toCampaignInput(campaign: Campaign) {
+function toCampaignInput(camp: Campaign) {
     return {
-        organizerId: campaign.organizerId,
-        title: campaign.title,
-        description: campaign.description,
-        goalAmount: campaign.goalAmount,
-        deadline: campaign.deadline,
+        organizerId: camp.organizerId,
+        title: camp.title,
+        description: camp.description,
+        goalAmount: camp.goalAmount,
+        deadline: camp.deadline,
     };
 }
 
@@ -37,13 +38,18 @@ export function startCampaignView(): void {
     const redoBtn = document.getElementById('redo-btn') as HTMLButtonElement | null;
     const historyStatus = document.getElementById('history-status');
     const activityList = document.getElementById('activity-list');
-
     const queueCount = document.getElementById('queue-count');
     const queueStatus = document.getElementById('queue-status');
     const processQueueBtn = document.getElementById('process-queue-btn') as HTMLButtonElement | null;
+    const lookupInput = document.getElementById('campaign-lookup-input') as HTMLInputElement | null;
+    const lookupBtn = document.getElementById('campaign-lookup-btn') as HTMLButtonElement | null;
+    const lookupResult = document.getElementById('lookup-result');
 
     let campaigns: Campaign[] = [];
     let busyHistory = false;
+
+    // H3.4: tabla hash propia para buscar campañas por código ("CAMP-<id>") en O(1) promedio.
+    const campaignIndex = new HashTable<Campaign>();
 
     // H3.2: dos pilas (Stack) para deshacer (Ctrl+Z) y rehacer (Ctrl+Y).
     const history = new UndoRedoHistory<CampaignAction>();
@@ -53,6 +59,28 @@ export function startCampaignView(): void {
 
     // H3.3: cola de prioridad para procesar avisos (1 = emergencia/alta meta, 2 = normal, 3 = baja).
     const notificationQueue = new PriorityQueue<CampaignNotification>();
+
+    /** Encola una notificación según su prioridad y actualiza el contador visual. */
+    function enqueueNotification(label: string, priority: number): void {
+        notificationQueue.enqueue({ label, priority }, priority);
+        updateQueueControls();
+    }
+
+    /** Actualiza el botón y el contador de la cola de notificaciones. */
+    function updateQueueControls(processedText?: string): void {
+        if (queueCount) queueCount.textContent = `(${notificationQueue.size})`;
+        if (processQueueBtn) processQueueBtn.disabled = notificationQueue.isEmpty();
+        if (queueStatus) {
+            if (processedText) {
+                queueStatus.textContent = processedText;
+            } else {
+                const next = notificationQueue.peek();
+                queueStatus.textContent = next
+                    ? `Siguiente en cola (prioridad ${next.priority}): ${next.label}`
+                    : 'Sin avisos pendientes.';
+            }
+        }
+    }
 
     /** Registra un evento en la lista doblemente enlazada (máximo 10 visibles). */
     function pushActivity(message: string): void {
@@ -71,52 +99,38 @@ export function startCampaignView(): void {
         }
     }
 
-    /** Encola una notificación según su prioridad y actualiza el contador visual. */
-    function enqueueNotification(label: string, priority: number): void {
-        notificationQueue.enqueue({ label, priority }, priority);
-        updateQueueControls();
-    }
-
-    /** Actualiza el botón, el contador y el estado de la cola de notificaciones. */
-    function updateQueueControls(processedText?: string): void {
-        if (queueCount) queueCount.textContent = `(${notificationQueue.size})`;
-        if (processQueueBtn) processQueueBtn.disabled = notificationQueue.isEmpty();
-        if (queueStatus) {
-            if (processedText) {
-                queueStatus.textContent = processedText;
-            } else {
-                const next = notificationQueue.peek();
-                queueStatus.textContent = next
-                    ? `Siguiente en cola (prioridad ${next.priority}): ${next.label}`
-                    : 'Sin avisos pendientes.';
-            }
-        }
-    }
-
-    /** Dibuja las campañas activas y el historial de actividad en el DOM. */
+    /** Dibuja las campañas activas, actualiza la tabla hash y muestra el historial en el DOM. */
     function render(): void {
+        campaignIndex.clear();
+        for (const camp of campaigns) {
+            campaignIndex.set(`CAMP-${camp.id}`, camp);
+        }
+
         if (list) {
             list.replaceChildren(
-                ...campaigns.map((campaign) => {
+                ...campaigns.map((camp) => {
                     const item = document.createElement('li');
                     item.className = 'campaign-card';
 
+                    const code = document.createElement('small');
+                    code.className = 'muted';
+                    code.textContent = `Código: CAMP-${camp.id}`;
+
                     const title = document.createElement('h3');
-                    title.textContent = campaign.title;
+                    title.textContent = camp.title;
 
                     const desc = document.createElement('p');
-                    desc.textContent = campaign.description;
+                    desc.textContent = camp.description;
 
                     const goal = document.createElement('span');
-                    goal.className = 'meta';
-                    goal.textContent = `Meta: $${campaign.goalAmount} | Recaudado: $${campaign.raisedAmount}`;
+                    goal.textContent = `Meta: $${camp.goalAmount} | Recaudado: $${camp.raisedAmount}`;
 
                     const removeBtn = document.createElement('button');
                     removeBtn.type = 'button';
                     removeBtn.textContent = 'Eliminar';
-                    removeBtn.addEventListener('click', () => void removeCampaign(campaign));
+                    removeBtn.addEventListener('click', () => void removeCampaign(camp));
 
-                    item.append(title, desc, goal, removeBtn);
+                    item.append(code, title, desc, goal, removeBtn);
                     return item;
                 }),
             );
@@ -133,7 +147,6 @@ export function startCampaignView(): void {
         }
 
         updateHistoryControls();
-        updateQueueControls();
     }
 
     /** Carga las campañas desde la API al abrir la página. */
@@ -147,13 +160,13 @@ export function startCampaignView(): void {
     }
 
     /** Elimina una campaña y guarda la acción en la pila para poder deshacerla. */
-    async function removeCampaign(campaign: Campaign): Promise<void> {
-        await campaignApi.remove(campaign.id);
-        campaigns = campaigns.filter((c) => c.id !== campaign.id);
-        history.record({ type: 'delete', campaign });
-        pushActivity(`Eliminada: ${campaign.title}`);
-        enqueueNotification(`Campaña eliminada: ${campaign.title}`, 3);
-        updateHistoryControls(`Eliminaste "${campaign.title}". Pulsa Ctrl+Z para deshacer.`);
+    async function removeCampaign(camp: Campaign): Promise<void> {
+        await campaignApi.remove(camp.id);
+        campaigns = campaigns.filter((c) => c.id !== camp.id);
+        history.record({ type: 'delete', campaign: camp });
+        pushActivity(`Eliminada: ${camp.title}`);
+        enqueueNotification(`Campaña eliminada: ${camp.title}`, 3);
+        updateHistoryControls(`Eliminaste "${camp.title}". Pulsa Ctrl+Z para deshacer.`);
         render();
     }
 
@@ -162,6 +175,7 @@ export function startCampaignView(): void {
         if (busyHistory) return;
         const action = history.undo();
         if (!action) return;
+
         busyHistory = true;
         try {
             if (action.type === 'create') {
@@ -191,6 +205,7 @@ export function startCampaignView(): void {
         if (busyHistory) return;
         const action = history.redo();
         if (!action) return;
+
         busyHistory = true;
         try {
             if (action.type === 'create') {
@@ -221,7 +236,8 @@ export function startCampaignView(): void {
             if (formError) formError.textContent = '';
             try {
                 const organizerId = organizerInput?.value ? Number(organizerInput.value) : 1;
-                const deadline = deadlineInput?.value.trim() || null;
+                const deadline = deadlineInput?.value?.trim() || null;
+
                 const created = await campaignApi.create({
                     organizerId,
                     title: titleInput.value,
@@ -231,7 +247,8 @@ export function startCampaignView(): void {
                 });
                 campaigns = [created, ...campaigns];
                 history.record({ type: 'create', campaign: created });
-                pushActivity(`Creado: ${created.title}`);
+                pushActivity(`Creada: ${created.title}`);
+                // Metas >= $5.000 entran como prioridad 1 (emergencia); el resto prioridad 2 (normal).
                 const priority = created.goalAmount >= 5000 ? 1 : 2;
                 enqueueNotification(`Nueva campaña: ${created.title} ($${created.goalAmount})`, priority);
                 form.reset();
@@ -247,13 +264,25 @@ export function startCampaignView(): void {
 
     undoBtn?.addEventListener('click', () => void handleUndo());
     redoBtn?.addEventListener('click', () => void handleRedo());
-
     processQueueBtn?.addEventListener('click', () => {
         const next = notificationQueue.dequeue();
         if (!next) return;
         pushActivity(`Aviso procesado (P${next.priority}): ${next.label}`);
         updateQueueControls(`Procesado (prioridad ${next.priority}): ${next.label}`);
         render();
+    });
+
+    lookupBtn?.addEventListener('click', () => {
+        if (!lookupInput || !lookupResult) return;
+        const key = lookupInput.value.trim().toUpperCase();
+        if (!key) {
+            lookupResult.textContent = 'Escribe un código, por ejemplo CAMP-1.';
+            return;
+        }
+        const found = campaignIndex.get(key);
+        lookupResult.textContent = found
+            ? `Encontrada en O(1): ${found.title} — Meta $${found.goalAmount}`
+            : `No existe ninguna campaña con el código ${key}.`;
     });
 
     // Atajos de teclado globales: Ctrl+Z (Deshacer) y Ctrl+Y / Ctrl+Shift+Z (Rehacer).
@@ -264,6 +293,7 @@ export function startCampaignView(): void {
         }
         const mod = event.ctrlKey || event.metaKey;
         if (!mod) return;
+
         const key = event.key.toLowerCase();
         if (key === 'z' && !event.shiftKey) {
             event.preventDefault();
