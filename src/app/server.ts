@@ -8,7 +8,7 @@ import { logger } from '../shared/logger.ts';
 
 const config = loadConfig();
 const pool = createPool(config.databaseUrl);
-const app = createApp({ pool });
+const app = createApp(pool);
 
 const server = app.listen(config.port, () => {
   logger.info(`API escuchando en http://localhost:${config.port}`);
