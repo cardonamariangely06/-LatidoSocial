@@ -57,3 +57,23 @@ test('muestra un error si los datos de la campaña son inválidos', async ({ pag
     await page.getByRole('button', { name: 'Publicar campaña' }).click();
     await expect(page.getByRole('alert')).not.toBeEmpty();
 });
+test('permite deshacer con Ctrl+Z y rehacer con Ctrl+Y (H3.2)', async ({ page }) => {
+    await page.goto('/');
+
+    const title = `Campaña Undo ${Date.now()}`;
+    await page.getByLabel('Título').fill(title);
+    await page.getByLabel('Descripción').fill('Campaña para verificar pilas de deshacer y rehacer.');
+    await page.getByLabel('Meta ($)').fill('900');
+    await page.getByRole('button', { name: 'Publicar campaña' }).click();
+
+    const cardHeading = page.getByRole('heading', { level: 3, name: title });
+    await expect(cardHeading).toBeVisible();
+
+    // Ctrl+Z deshace la creación
+    await page.keyboard.press('Control+z');
+    await expect(cardHeading).toHaveCount(0);
+
+    // Ctrl+Y rehace la creación
+    await page.keyboard.press('Control+y');
+    await expect(cardHeading).toBeVisible();
+});

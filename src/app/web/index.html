@@ -53,8 +53,20 @@
     </section>
 
     <section aria-labelledby="list-title">
-      <h2 id="list-title">Campañas activas</h2>
+      <div class="row" style="justify-content: space-between; align-items: center;">
+        <h2 id="list-title">Campañas activas</h2>
+        <div class="actions">
+          <button id="undo-btn" type="button" class="secondary" disabled>Deshacer (Ctrl+Z)</button>
+          <button id="redo-btn" type="button" class="secondary" disabled>Rehacer (Ctrl+Y)</button>
+        </div>
+      </div>
+      <p id="history-status" class="muted" role="status" aria-live="polite"></p>
       <ul id="campaign-list" class="campaign-list"></ul>
+    </section>
+
+    <section aria-labelledby="activity-title">
+      <h2 id="activity-title">Historial de actividad (Lista doblemente enlazada)</h2>
+      <ul id="activity-list" class="campaign-list"></ul>
     </section>
   </main>
 
