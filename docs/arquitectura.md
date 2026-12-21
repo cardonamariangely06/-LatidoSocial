@@ -1,57 +1,69 @@
 # Arquitectura · Screaming architecture
 
 Este proyecto usa **screaming architecture** (arquitectura que grita): al abrir `src/` se entiende
-**de qué trata el producto**, no con qué tecnología está hecho. Cada carpeta de primer nivel es una
+**de qué trata el producto (Latido Social)**, no con qué tecnología está hecho. Cada carpeta de primer nivel es una
 **funcionalidad del negocio**, y cada funcionalidad contiene todo lo suyo: modelo, SQL, API y pantalla.
 
 > El término viene de Robert C. Martin: así como el plano de una casa "grita" *cocina*, *dormitorio*,
-> *baño*, la estructura de un sistema debe gritar *ventas*, *inventario*, *clientes*, no
+> *baño*, la estructura de un sistema debe gritar *campañas*, *donaciones*, *usuarios*, no
 > *controllers*, *models*, *services*.
 
 ## Estructura
 
 ```
 src/
-├── tasks/                  ← FUNCIONALIDAD de ejemplo: reemplázala por las tuyas
-│   ├── task.model.ts       tipos + validación Zod (los usan la API y el frontend)
-│   ├── task.repository.ts  SQL escrito a mano y parametrizado
-│   ├── task.routes.ts      endpoints HTTP de la funcionalidad
-│   ├── task.api.ts         llamadas del frontend a esos endpoints
-│   └── task.view.ts        pantalla (DOM)
-├── shared/                 ← lo técnico y reutilizable, sin reglas de ningún negocio
+├── campaigns/                  ← Gestión de campañas humanitarias (listado, detalle, creación)
+│   ├── campaign.model.ts       tipos + validación Zod (meta, recaudado, categoría, estado)
+│   ├── campaign.repository.ts  SQL escrito a mano y parametrizado
+│   ├── campaign.routes.ts      endpoints HTTP (/api/campaigns)
+│   ├── campaign.api.ts         llamadas del frontend a esos endpoints
+│   └── campaign.view.ts        pantalla y manejo del DOM
+├── donations/                  ← Registro y seguimiento de aportes económicos
+│   ├── donation.model.ts       tipos + validación Zod de aportes
+│   ├── donation.repository.ts  SQL parametrizado para insertar y listar donaciones
+│   ├── donation.routes.ts      endpoints HTTP (/api/donations)
+│   ├── donation.api.ts         peticiones HTTP desde el formulario de donación
+│   └── donation.view.ts        vista e interacción del formulario de aporte
+├── users/                      ← Gestión de usuarios (organizadores y donantes)
+│   ├── user.model.ts           tipos + validación Zod de perfiles
+│   ├── user.repository.ts      SQL parametrizado de usuarios
+│   ├── user.routes.ts          endpoints HTTP (/api/users)
+│   ├── user.api.ts             llamadas del frontend
+│   └── user.view.ts            pantalla de gestión de usuario
+├── shared/                     ← lo técnico y reutilizable, sin reglas de ningún negocio
 │   ├── config.ts  db.ts  logger.ts  http-client.ts  operation-log.ts
-│   ├── structures/         tus estructuras de datos (E3): pila, lista, cola, tabla hash
-│   └── algorithms/         tus algoritmos (E4): ordenamiento, búsqueda, benchmark
-└── app/                    ← arranque: conecta las funcionalidades
-    ├── server.ts           arranca la API y maneja las señales (SIGINT, SIGTERM)
-    ├── create-app.ts       monta las rutas de cada funcionalidad
-    └── web/                index.html, main.ts (arranca las pantallas), styles.css
+│   ├── structures/             estructuras de datos: pila, lista, cola, tabla hash
+│   └── algorithms/             algoritmos: ordenamiento, búsqueda, benchmark
+└── app/                        ← arranque: conecta las funcionalidades
+    ├── server.ts               arranca la API y maneja las señales (SIGINT, SIGTERM)
+    ├── create-app.ts           monta las rutas de campaigns, donations y users
+    └── web/                    pantallas de Latido Social (index.html, campana.html, crear.html, main.ts, styles.css)
 ```
 
 ## Cómo se ve en un producto real
 
-Ejemplo, proyecto 1 · *Punto de venta para bodega*:
+Ejemplo, proyecto 32 · *Recaudación de Fondos*:
 
 ```
 src/
-├── products/      catálogo, código de barras, precios
-├── inventory/     existencias, entradas, ajustes
-├── sales/         venta, carrito, deshacer (usa shared/structures/stack.ts)
-├── customers/     clientes y su historial
-├── reports/       reporte de ventas con JOIN y gráfico en Canvas
-├── auth/          registro, inicio de sesión y roles
-├── shared/
-└── app/
+├── campaigns/     listado de casos, creación de campañas, detalles y categorías
+├── donations/     registro de aportes monetarios y tracking de fondos
+├── users/         perfiles de organizadores, donantes y administradores
+├── volunteers/    gestión de voluntarios y postulación a jornadas
+├── reports/       reporte de transparencia y métricas de impacto con gráficos
+├── auth/          inicio de sesión y control de accesos por roles
+├── shared/        utilidades de infraestructura y base de datos
+└── app/           servidor Express, montaje de rutas y SPA frontend
 ```
 
-Sin leer una línea de código se sabe que es un sistema de ventas. Con capas técnicas
-(`controllers/`, `models/`, `services/`) podría ser cualquier cosa.
+Sin leer una línea de código se sabe que es una plataforma social y humanitaria. Con capas técnicas
+(controllers/, models/, services/) podría ser cualquier cosa.
 
 ## Reglas
 
 | Regla | Por qué |
 | --- | --- |
-| Una carpeta por funcionalidad, con nombre del negocio en inglés y en plural (`sales`, `appointments`) | La estructura cuenta qué hace el producto |
+| Una carpeta por funcionalidad, con nombre del negocio en inglés y en plural (`campaigns`, `donations`, `users`) | La estructura cuenta qué hace el producto |
 | Cada funcionalidad tiene su `*.model.ts` | Sus tipos son el contrato entre API, base de datos y pantalla |
 | Prohibidas en `src/` las carpetas por capa técnica: `controllers`, `models`, `services`, `routes`, `views`, `utils`, `lib`, `server`, `web`… | Repartirían una funcionalidad en cinco lugares |
 | `shared/` no importa nada de ninguna funcionalidad | Lo compartido no puede depender del negocio |
@@ -64,24 +76,24 @@ Sin leer una línea de código se sabe que es un sistema de ventas. Con capas t�
 
 ## Cómo agregar una funcionalidad nueva
 
-1. Crea la carpeta: `src/sales/`.
-2. `sale.model.ts`: tipos y esquema Zod.
-3. Migración `db/migrations/00N_sales.sql` con sus tablas.
-4. `sale.repository.ts`: el SQL.
-5. `sale.routes.ts`: los endpoints. Móntalos en `src/app/create-app.ts`: `app.use('/api/sales', …)`.
-6. `sale.api.ts` y `sale.view.ts`: la pantalla. Arráncala en `src/app/web/main.ts`.
-7. Pruebas en `tests/integration/sales.api.test.ts`.
+1.Crea la carpeta de dominio en src/ (por ejemplo, src/volunteers/).
+
+2.volunteer.model.ts: Define los tipos de TypeScript y las validaciones con Zod.
+
+3.Crea la migración en db/migrations/00N_<nombre>.sql con las tablas de tu base de datos.
+
+4.volunteer.repository.ts: Escribe las consultas SQL parametrizadas conectadas al pool de la base de datos.
+
+5.volunteer.routes.ts: Crea los endpoints con Express (validando con Zod y llamando al repositorio) y móntalos en src/app/create-app.ts utilizando app.use('/api/volunteers', …).
+
+6.volunteer.api.ts y volunteer.view.ts: Crea el cliente HTTP para el frontend y la vista manipulando el DOM. Asegúrate de importar y arrancar la vista en src/app/web/main.ts.
+
+Pruebas: Escribe las pruebas de integración en tests/integration/volunteers.api.test.ts.
 
 ## Diagrama
 
-```mermaid
-flowchart LR
-  U[Navegador] -->|HTTP| W[app/web<br/>main.ts]
-  W --> V[funcionalidad/*.view.ts<br/>*.api.ts]
-  V -->|fetch /api| R[funcionalidad/*.routes.ts]
-  R --> P[funcionalidad/*.repository.ts]
-  P -->|SQL parametrizado| D[(PostgreSQL)]
-  R -. usa .-> S[shared/<br/>structures · algorithms · logger]
+
+![Estructura](img/Estructura.png)
 ```
 
 Actualiza esta sección con las funcionalidades de tu producto (historia H2.1).
